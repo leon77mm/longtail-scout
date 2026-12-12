@@ -1,0 +1,99 @@
+# Token Due-Diligence Memo
+
+**Wrapped SOL (SOL)**  
+Mint: `So11111111111111111111111111111111111111112`  
+Generated: 2026-12-12 23:33 UTC | Source: GeckoTerminal public API (keyless fallback, rate-limited)
+
+## Verdict: 80/100 - LOWER RISK (still verify manually)
+
+## Key figures (CoinGecko onchain, Solana)
+- Price: $58
+- Market cap: $809,282,752 | FDV: $810,132,749
+- Total liquidity (reserve): $15,655,616,952
+- 24h volume: $1,775,454,960
+- Holders: 3925595 | Top-10 share: 59.6454%
+- GT Score: 89.6103896103896/100
+- Mint authority: no | Freeze authority: no | Honeypot: unknown
+
+## Token-level flags (score 77/100)
+- [UNKNOWN] Honeypot status unknown per CoinGecko/GT (-5 pts)
+- [HIGH] Top 10 holders own 59.6% (> 40%) (-18 pts)
+
+## Pools (by liquidity)
+### MONERO / SOL - score 84/100
+- Pool: `HWwd82pM8UbLybbBMfCnBKJNikThREAF8nHTh9Jp9g8c` | Age: 169.7h | Liquidity: $1,813,365,670 | 24h volume: $4,303,332 | 24h change: 0.68%
+  - [MEDIUM] 24h volume only 0.00x liquidity: near-dead pool (-8 pts)
+  - [MEDIUM] Sells are 69% of 24h trades: distribution pressure (-8 pts)
+### MONERO / SOL - score 92/100
+- Pool: `7Bqxw8DRkHJc1iGcxbXJFqH9NPtJABetRSFQJsPEYaJp` | Age: 77.6h | Liquidity: $1,665,151,595 | 24h volume: $2,604,748 | 24h change: 0.76%
+  - [MEDIUM] 24h volume only 0.00x liquidity: near-dead pool (-8 pts)
+### MONERO / SOL - score 84/100
+- Pool: `E7g5wowF7tcqNgsdtBkrYxaR4vCKL1WpqUYtkskPRGya` | Age: 112.2h | Liquidity: $900,833,778 | 24h volume: $4,093,180 | 24h change: 0.77%
+  - [MEDIUM] 24h volume only 0.00x liquidity: near-dead pool (-8 pts)
+  - [MEDIUM] Sells are 82% of 24h trades: distribution pressure (-8 pts)
+### QBTC / SOL - score 78/100
+- Pool: `CRjgLJqRWRZs1m9KUV6wf1gEToNcAxUSgigJRHN7ZDQT` | Age: 61.9h | Liquidity: $119,709,102 | 24h volume: $626,013 | 24h change: -0.52%
+  - [MEDIUM] Pool is 62h old (< 3 days) (-6 pts)
+  - [MEDIUM] 24h volume only 0.01x liquidity: near-dead pool (-8 pts)
+  - [MEDIUM] Sells are 96% of 24h trades: distribution pressure (-8 pts)
+### NBR / SOL - score 69/100
+- Pool: `Fr6uTSBjbdHDvKtX2QTc3QBcoit74zwwfr7kLo4KKHjZ` | Age: 7.9h | Liquidity: $119,559,029 | 24h volume: $2,724,649 | 24h change: -0.55%
+  - [HIGH] Pool is 7.9h old (< 24h) (-15 pts)
+  - [MEDIUM] 24h volume only 0.02x liquidity: near-dead pool (-8 pts)
+  - [MEDIUM] Sells are 85% of 24h trades: distribution pressure (-8 pts)
+### USOV / SOL - score 77/100
+- Pool: `EZFYRUWyU2PhD9cjpTezdMRn2NTnKEps7C4LcddEb5im` | Age: 17.2h | Liquidity: $119,552,442 | 24h volume: $613,867 | 24h change: -0.01%
+  - [HIGH] Pool is 17.2h old (< 24h) (-15 pts)
+  - [MEDIUM] 24h volume only 0.01x liquidity: near-dead pool (-8 pts)
+### NOAF / SOL - score 77/100
+- Pool: `S4UyzJMQdPxTf37GStV7yvqX2aAmGTBZaeRM1WCBXaD` | Age: 17.3h | Liquidity: $21,163,547 | 24h volume: $502,677 | 24h change: 0.18%
+  - [HIGH] Pool is 17.3h old (< 24h) (-15 pts)
+  - [MEDIUM] 24h volume only 0.02x liquidity: near-dead pool (-8 pts)
+### SOL / USDC - score 100/100
+- Pool: `Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE` | Age: 5423.6h | Liquidity: $14,097,475 | 24h volume: $34,072,893 | 24h change: -0.51%
+  - No flags triggered.
+### IOTA / SOL - score 100/100
+- Pool: `89H89zom8X3x52soiNLhscxSP1WWfsGLMj8LABUxsAJg` | Age: 73.9h | Liquidity: $13,896,732 | 24h volume: $1,373,094 | 24h change: 0.69%
+  - No flags triggered.
+### USPR / SOL - score 92/100
+- Pool: `37UeTdSTAKaixps8ZMmdd9gcSSTCQkeurFVkwkfPzicL` | Age: 275.8h | Liquidity: $11,631,190 | 24h volume: $463,918 | 24h change: 0%
+  - [MEDIUM] 24h volume only 0.04x liquidity: near-dead pool (-8 pts)
+### NIGHT / SOL - score 100/100
+- Pool: `GTP4qcAMXoWzxC7rE7rmSHw5jW5hYpQxvoLjhYegqizd` | Age: 178.1h | Liquidity: $11,626,958 | 24h volume: $735,959 | 24h change: 0.74%
+  - No flags triggered.
+### CC / SOL - score 100/100
+- Pool: `2FHnvVZm8oRxSknUasKxU9iuuWKGN825rhCdrjwnNv83` | Age: 86.5h | Liquidity: $11,626,409 | 24h volume: $734,799 | 24h change: 0.31%
+  - No flags triggered.
+### Midnight / SOL - score 94/100
+- Pool: `EewmqhtUGefV3XqxMoAvtShCPjJTmwTSP6dnmrV3DwPo` | Age: 36.5h | Liquidity: $11,623,953 | 24h volume: $1,142,508 | 24h change: 0.45%
+  - [MEDIUM] Pool is 37h old (< 3 days) (-6 pts)
+### KAS / SOL - score 94/100
+- Pool: `9CmRkatTTcNZWHynYbCUV1SsiXvYqy73U7U1UXpagM97` | Age: 66.5h | Liquidity: $11,620,603 | 24h volume: $736,013 | 24h change: 0.29%
+  - [MEDIUM] Pool is 67h old (< 3 days) (-6 pts)
+### HBAR / SOL - score 86/100
+- Pool: `DzETJaq3rJjs7sfMrMGFvDUSZW5hrHjMVmuez3CDh17x` | Age: 46.7h | Liquidity: $11,619,073 | 24h volume: $1,193,240 | 24h change: 0.29%
+  - [MEDIUM] Pool is 47h old (< 3 days) (-6 pts)
+  - [MEDIUM] Sells are 81% of 24h trades: distribution pressure (-8 pts)
+### SOL / USDC - score 100/100
+- Pool: `58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2` | Age: 5423.6h | Liquidity: $9,316,774 | 24h volume: $1,436,135 | 24h change: -0.51%
+  - No flags triggered.
+### SOL / USDC - score 100/100
+- Pool: `3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv` | Age: 5423.6h | Liquidity: $4,585,637 | 24h volume: $7,007,583 | 24h change: -0.51%
+  - No flags triggered.
+### WETH / SOL - score 100/100
+- Pool: `HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF` | Age: 5423.6h | Liquidity: $3,015,343 | 24h volume: $2,975,358 | 24h change: -0.51%
+  - No flags triggered.
+### ZEC / SOL - score 100/100
+- Pool: `2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C` | Age: 5229.0h | Liquidity: $2,812,973 | 24h volume: $2,957,935 | 24h change: -0.54%
+  - No flags triggered.
+### SOL / USDC - score 100/100
+- Pool: `5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6` | Age: 5423.6h | Liquidity: $2,312,073 | 24h volume: $4,970,252 | 24h change: -0.39%
+  - No flags triggered.
+
+## Data sources
+- GET /networks/solana/tokens/So11111111111111111111111111111111111111112?include=top_pools
+- GET /networks/solana/tokens/So11111111111111111111111111111111111111112/info
+- GET /networks/solana/tokens/So11111111111111111111111111111111111111112/pools
+
+> Rule-based screening, not financial advice. Verify on-chain before any trade.
+

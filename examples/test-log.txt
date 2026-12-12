@@ -1,0 +1,10 @@
+test_check_memo (test_risk.TestMockFlow.test_check_memo) ... ok
+test_scout_ranking (test_risk.TestMockFlow.test_scout_ranking) ... ok
+test_live_string_fields_not_misread (test_risk.TestRiskRules.test_live_string_fields_not_misread) ... ok
+test_thin_new_pool_scores_low (test_risk.TestRiskRules.test_thin_new_pool_scores_low) ... ok
+test_verdict_bands (test_risk.TestRiskRules.test_verdict_bands) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.003s
+
+OK

@@ -1,0 +1,12 @@
+# Solana New-Pool Scout Brief
+
+Generated: 2026-12-12 23:33 UTC | Source: GeckoTerminal public API (keyless fallback, rate-limited) | Filter: liquidity >= $10,000
+
+## 1. MEATBALL / SOL - score 65/100 (MEDIUM RISK - size small, set exit rules first)
+- Pool: `FMwqzdcsDr9VvphPULS3rmWuZ7oNvQ9yKwfe56FHkcf5` | Age: 0.0h | Liquidity: $12,164 | 24h volume: $7,789 | 24h change: 12.73%
+  - [MEDIUM] Modest liquidity $12,164 (< $50k) (-10 pts)
+  - [CRITICAL] Pool is 0.0h old (< 2h): no track record (-25 pts)
+
+Data source: GET /networks/solana/new_pools?include=base_token,dex&page=1
+> Rule-based screening, not financial advice.
+

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LongTail Scout — Solana Token Due-Diligence Agent</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0;
+         background: #0d1117; color: #e6edf3; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  .sub { color: #8b949e; margin-bottom: 24px; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+          padding: 20px; margin-bottom: 20px; }
+  input[type=text] { width: 100%; box-sizing: border-box; padding: 12px;
+    border-radius: 8px; border: 1px solid #30363d; background: #0d1117;
+    color: #e6edf3; font-size: 15px; }
+  button { background: #238636; color: #fff; border: 0; border-radius: 8px;
+    padding: 12px 20px; font-size: 15px; cursor: pointer; margin: 12px 8px 0 0; }
+  button.secondary { background: #21262d; border: 1px solid #30363d; }
+  label { color: #8b949e; font-size: 14px; }
+  pre { white-space: pre-wrap; word-break: break-word; background: #0d1117;
+    border: 1px solid #30363d; border-radius: 8px; padding: 16px;
+    font-size: 13.5px; line-height: 1.55; overflow-x: auto; }
+  .score { font-size: 40px; font-weight: 700; }
+  .mock { color: #d29922; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🔭 LongTail Scout</h1>
+  <p class="sub">Solana token due-diligence agent — CoinGecko onchain data,
+     transparent risk rules, every figure sourced. Built for the Superteam
+     Long Tail hackathon (AI Agents track).</p>
+
+  <div class="card">
+    <h3>Check a token</h3>
+    <input id="addr" type="text" placeholder="Paste a Solana token mint address…">
+    <div>
+      <button onclick="check(false)">Run due diligence</button>
+      <button class="secondary" onclick="check(true)">Demo (mock data)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Scout new pools</h3>
+    <label>Min liquidity (USD):
+      <input id="minliq" type="text" value="5000" style="width:110px">
+    </label>
+    <div>
+      <button onclick="scoutPools(false)">Scan new Solana pools</button>
+      <button class="secondary" onclick="scoutPools(true)">Demo (mock data)</button>
+    </div>
+  </div>
+
+  <div id="out"></div>
+  <p class="sub">Rule-based screening, not financial advice. Mock output is
+     always labeled. Live mode uses your CoinGecko API key from the server
+     environment, or the keyless GeckoTerminal fallback.</p>
+</main>
+<script>
+const out = document.getElementById('out');
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+async function call(url){
+  out.innerHTML = '<div class="card">Working…</div>';
+  try{
+    const r = await fetch(url); const j = await r.json();
+    if(j.error){ out.innerHTML = '<div class="card">⚠️ '+esc(j.error)+'</div>'; return null; }
+    return j;
+  }catch(e){ out.innerHTML = '<div class="card">⚠️ '+esc(String(e))+'</div>'; return null; }
+}
+async function check(mock){
+  const addr = document.getElementById('addr').value.trim();
+  const j = await call('/api/check?mock='+(mock?1:0)+'&address='+encodeURIComponent(addr));
+  if(!j) return;
+  out.innerHTML = '<div class="card"><div class="score">'+j.score+'/100</div>'
+    + '<div>'+esc(j.verdict)+(j.mock?' <span class="mock">[MOCK]</span>':'')+'</div>'
+    + '<pre>'+esc(j.memo)+'</pre></div>';
+}
+async function scoutPools(mock){
+  const minliq = document.getElementById('minliq').value.trim() || '5000';
+  const j = await call('/api/scout?mock='+(mock?1:0)+'&min_liquidity='+encodeURIComponent(minliq));
+  if(!j) return;
+  out.innerHTML = '<div class="card"><pre>'+esc(j.brief)+'</pre></div>';
+}
+</script>
+</body>
+</html>

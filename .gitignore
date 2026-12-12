@@ -1,0 +1,11 @@
+# Secrets — never commit API keys
+.env
+.env.*
+!.env.example
+*.key
+credentials*
+
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
