@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LongTail Scout — Static Demo (Solana Token Due Diligence)</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0;
+         background: #0d1117; color: #e6edf3; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  h3 { margin: 0 0 12px; }
+  .sub { color: #8b949e; margin-bottom: 24px; line-height: 1.5; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+          padding: 20px; margin-bottom: 20px; }
+  input[type=text] { width: 100%; box-sizing: border-box; padding: 12px;
+    border-radius: 8px; border: 1px solid #30363d; background: #0d1117;
+    color: #e6edf3; font-size: 15px; font-family: ui-monospace, monospace; }
+  button { background: #238636; color: #fff; border: 0; border-radius: 8px;
+    padding: 12px 20px; font-size: 15px; cursor: pointer; margin: 12px 8px 0 0; }
+  button.secondary { background: #21262d; border: 1px solid #30363d; color: #e6edf3; }
+  button:disabled { opacity: .55; cursor: wait; }
+  .score { font-size: 44px; font-weight: 700; line-height: 1.1; }
+  .verdict { font-weight: 600; margin: 4px 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+          gap: 10px 18px; margin: 12px 0; }
+  .grid div span { display: block; color: #8b949e; font-size: 12.5px; }
+  .grid div b { font-size: 16px; word-break: break-all; }
+  ul.flags { margin: 8px 0; padding-left: 20px; line-height: 1.55; }
+  .lvl-critical { color: #f85149; font-weight: 700; }
+  .lvl-high { color: #db6d28; font-weight: 700; }
+  .lvl-medium { color: #d29922; font-weight: 700; }
+  .lvl-unknown { color: #8b949e; font-weight: 700; }
+  .mono { font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; }
+  .src { color: #8b949e; font-size: 13px; line-height: 1.6; }
+  .src code { color: #79c0ff; word-break: break-all; }
+  .warn { color: #d29922; }
+  a { color: #79c0ff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🔭 LongTail Scout</h1>
+  <p class="sub">Solana token due-diligence agent — transparent, rule-based risk
+     scoring where every figure names its source. Built for the Superteam
+     <b>Long Tail</b> hackathon (AI Agents track). This is the zero-backend
+     static demo: your browser calls the public GeckoTerminal API directly
+     (the keyless fallback of the CoinGecko onchain API — same JSON shapes).</p>
+
+  <div class="card">
+    <h3>Check a token</h3>
+    <input id="addr" type="text" spellcheck="false"
+      placeholder="Paste a Solana token mint address…"
+      value="So11111111111111111111111111111111111111112">
+    <div>
+      <button id="run">Run due diligence</button>
+      <button class="secondary" id="example">Example: Wrapped SOL</button>
+    </div>
+    <p class="src">No API key, no server: three GET requests straight from
+       this page to <code>api.geckoterminal.com</code> (CORS-open, rate-limited).</p>
+  </div>
+
+  <div id="out"></div>
+
+  <p class="sub">Rule-based screening, not financial advice. Missing fields are
+     scored as “unknown”, never guessed. The full agent (CLI + CoinGecko
+     Analyst API + new-pool scout) is in the
+     <a href="https://github.com/leon77mm/longtail-scout">GitHub repo</a>.</p>
+</main>
+<script>
+'use strict';
+const API = 'https://api.geckoterminal.com/api/v2';
+const out = document.getElementById('out');
+const runBtn = document.getElementById('run');
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g,
+    c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function num(v) { const n = parseFloat(v); return Number.isFinite(n) ? n : null; }
+function money(v) {
+  const n = num(v); if (n === null) return 'n/a';
+  if (n !== 0 && Math.abs(n) < 0.01) return '$' + n.toPrecision(4);
+  if (Math.abs(n) >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B';
+  if (Math.abs(n) >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
+  if (Math.abs(n) >= 1e3) return '$' + (n / 1e3).toFixed(1) + 'k';
+  return '$' + n.toFixed(2);
+}
+function fmtInt(v) {
+  const n = num(v); return n === null ? 'n/a' : Math.round(n).toLocaleString('en-US');
+}
+
+/* ---- risk rules: JS port of agent/risk.py (same thresholds) ---- */
+function poolAgeHours(attrs) {
+  if (!attrs.pool_created_at) return null;
+  const t = Date.parse(attrs.pool_created_at);
+  return Number.isFinite(t) ? Math.max(0, (Date.now() - t) / 3600000) : null;
+}
+function scorePool(a) {
+  let score = 100; const flags = [];
+  const flag = (level, text, points) => { score -= points; flags.push({level, text, points: -points}); };
+  const reserve = num(a.reserve_in_usd);
+  const volume = num((a.volume_usd || {}).h24);
+  const change = num((a.price_change_percentage || {}).h24);
+  const tx = (a.transactions || {}).h24 || {};
+  const buys = num(tx.buys), sells = num(tx.sells);
+  const ageH = poolAgeHours(a);
+
+  if (reserve === null) flag('unknown', 'Liquidity (reserve_in_usd) not reported by API', 10);
+  else if (reserve < 2000) flag('critical', `Liquidity only ${money(reserve)} (< $2k): exit may be impossible`, 35);
+  else if (reserve < 10000) flag('high', `Thin liquidity ${money(reserve)} (< $10k)`, 22);
+  else if (reserve < 50000) flag('medium', `Modest liquidity ${money(reserve)} (< $50k)`, 10);
+
+  if (ageH === null) flag('unknown', 'Pool creation time not reported', 5);
+  else if (ageH < 2) flag('critical', `Pool is ${ageH.toFixed(1)}h old (< 2h): no track record`, 25);
+  else if (ageH < 24) flag('high', `Pool is ${ageH.toFixed(1)}h old (< 24h)`, 15);
+  else if (ageH < 72) flag('medium', `Pool is ${ageH.toFixed(0)}h old (< 3 days)`, 6);
+
+  if (reserve && volume !== null) {
+    const ratio = volume / reserve;
+    if (ratio > 20) flag('high', `24h volume is ${ratio.toFixed(0)}x liquidity: wash-trading / churn pattern`, 18);
+    else if (ratio > 8) flag('medium', `24h volume is ${ratio.toFixed(1)}x liquidity: very hot, unstable`, 8);
+    else if (ratio < 0.05) flag('medium', `24h volume only ${ratio.toFixed(2)}x liquidity: near-dead pool`, 8);
+  }
+  if (change !== null) {
+    if (change > 300) flag('high', `Price +${change.toFixed(0)}% in 24h: vertical move, dump risk`, 15);
+    else if (change > 100) flag('medium', `Price +${change.toFixed(0)}% in 24h: extended`, 7);
+    else if (change < -50) flag('high', `Price ${change.toFixed(0)}% in 24h: possible rug / collapse`, 15);
+  }
+  if (buys !== null && sells !== null && buys + sells > 20) {
+    const sellShare = sells / (buys + sells);
+    if (sellShare > 0.65) flag('medium', `Sells are ${(sellShare * 100).toFixed(0)}% of 24h trades: distribution pressure`, 8);
+  }
+  return {score: Math.max(0, score), flags};
+}
+function scoreTokenInfo(info) {
+  let score = 100; const flags = [];
+  const flag = (level, text, points) => { score -= points; flags.push({level, text, points: -points}); };
+  const honeypot = info.is_honeypot;
+  if (honeypot === true || (typeof honeypot === 'string' && honeypot.toLowerCase() === 'yes'))
+    flag('critical', 'Honeypot flag set by CoinGecko/GT: selling may be blocked', 60);
+  else if (typeof honeypot === 'string' && honeypot.toLowerCase() === 'unknown')
+    flag('unknown', 'Honeypot status unknown per CoinGecko/GT', 5);
+
+  const authorityActive = v => !!v && !(typeof v === 'string' && ['no','none','revoked'].includes(v.toLowerCase()));
+  if (authorityActive(info.mint_authority))
+    flag('high', 'Mint authority still active: supply can be inflated', 20);
+  if (authorityActive(info.freeze_authority))
+    flag('high', 'Freeze authority still active: wallets can be frozen', 20);
+
+  const holders = info.holders || {};
+  const dist = holders.distribution_percentage || {};
+  const top10 = num(dist.top_10);
+  if (top10 === null) flag('unknown', 'Top-10 holder concentration not reported', 8);
+  else if (top10 > 60) flag('critical', `Top 10 holders own ${top10.toFixed(1)}% (> 60%): dump risk`, 30);
+  else if (top10 > 40) flag('high', `Top 10 holders own ${top10.toFixed(1)}% (> 40%)`, 18);
+  else if (top10 > 25) flag('medium', `Top 10 holders own ${top10.toFixed(1)}% (> 25%)`, 8);
+
+  const count = num(holders.count);
+  if (count !== null && count < 200) flag('high', `Only ${fmtInt(count)} holders (< 200)`, 12);
+
+  const gt = num(info.gt_score);
+  if (gt !== null && gt < 40) flag('high', `GT Score ${gt.toFixed(0)}/100 (< 40)`, 15);
+  else if (gt !== null && gt < 60) flag('medium', `GT Score ${gt.toFixed(0)}/100 (< 60)`, 6);
+
+  return {score: Math.max(0, score), flags};
+}
+function verdict(score) {
+  if (score >= 75) return 'LOWER RISK (still verify manually)';
+  if (score >= 55) return 'MEDIUM RISK - size small, set exit rules first';
+  if (score >= 35) return 'HIGH RISK - most such tokens go to zero';
+  return 'EXTREME RISK - do not touch without new evidence';
+}
+
+/* ---- data fetching (browser -> GeckoTerminal public API) ---- */
+async function getJSON(path) {
+  const r = await fetch(API + path, {headers: {'Accept': 'application/json'}});
+  if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + path +
+    (r.status === 429 ? ' (public API rate limit — wait a minute and retry)' : ''));
+  return r.json();
+}
+function flagsHTML(flags) {
+  if (!flags.length) return '<p class="src">No flags triggered.</p>';
+  return '<ul class="flags">' + flags.map(f =>
+    `<li><span class="lvl-${esc(f.level)}">[${esc(f.level.toUpperCase())}]</span> ` +
+    `${esc(f.text)} <span class="src">(${f.points} pts)</span></li>`).join('') + '</ul>';
+}
+
+async function check() {
+  const addr = document.getElementById('addr').value.trim();
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr)) {
+    out.innerHTML = '<div class="card warn">⚠️ That does not look like a Solana ' +
+      'mint address (base58, 32–44 chars).</div>';
+    return;
+  }
+  runBtn.disabled = true;
+  out.innerHTML = '<div class="card">Querying GeckoTerminal…</div>';
+  const paths = {
+    token: `/networks/solana/tokens/${addr}?include=top_pools`,
+    info:  `/networks/solana/tokens/${addr}/info`,
+    pools: `/networks/solana/tokens/${addr}/pools`
+  };
+  try {
+    const [tokenR, infoR, poolsR] = await Promise.allSettled(
+      [getJSON(paths.token), getJSON(paths.info), getJSON(paths.pools)]);
+    if (tokenR.status === 'rejected' && poolsR.status === 'rejected')
+      throw tokenR.reason;
+    const t = tokenR.status === 'fulfilled' ? ((tokenR.value.data || {}).attributes || {}) : {};
+    const info = infoR.status === 'fulfilled' ? ((infoR.value.data || {}).attributes || {}) : {};
+    const poolList = poolsR.status === 'fulfilled' ? (poolsR.value.data || []) : [];
+
+    const pools = poolList.map(p => {
+      const a = p.attributes || {};
+      const s = scorePool(a);
+      return {a, score: s.score, flags: s.flags};
+    }).sort((x, y) => (num(y.a.reserve_in_usd) || 0) - (num(x.a.reserve_in_usd) || 0));
+
+    const infoScore = scoreTokenInfo(info);
+    const bestPool = pools.length ? pools[0].score : 0;
+    const overall = Math.round(0.55 * infoScore.score + 0.45 * bestPool);
+    const holders = info.holders || {};
+    const dist = holders.distribution_percentage || {};
+    const partial = [tokenR, infoR, poolsR].some(r => r.status === 'rejected');
+
+    let html = '<div class="card">'
+      + `<h3>${esc(t.name || info.name || 'Unknown token')} (${esc(t.symbol || info.symbol || '?')})</h3>`
+      + `<div class="mono">${esc(addr)}</div>`
+      + `<div class="score">${overall}/100</div>`
+      + `<div class="verdict">${esc(verdict(overall))}</div>`
+      + `<p class="src">Overall = 55% token safety (${infoScore.score}/100) + `
+      + `45% best pool (${bestPool}/100). Generated ${new Date().toUTCString()}.</p>`
+      + (partial ? '<p class="warn">⚠️ One data source failed; score uses what returned.</p>' : '')
+      + '<div class="grid">'
+      + `<div><span>Price</span><b>${money(t.price_usd)}</b></div>`
+      + `<div><span>Market cap</span><b>${money(t.market_cap_usd)}</b></div>`
+      + `<div><span>FDV</span><b>${money(t.fdv_usd)}</b></div>`
+      + `<div><span>Total liquidity</span><b>${money(t.total_reserve_in_usd)}</b></div>`
+      + `<div><span>24h volume</span><b>${money((t.volume_usd || {}).h24)}</b></div>`
+      + `<div><span>Holders</span><b>${fmtInt(holders.count)}</b></div>`
+      + `<div><span>Top-10 share</span><b>${dist.top_10 != null ? esc(dist.top_10) + '%' : 'n/a'}</b></div>`
+      + `<div><span>GT Score</span><b>${info.gt_score != null ? num(info.gt_score).toFixed(1) + '/100' : 'n/a'}</b></div>`
+      + `<div><span>Mint authority</span><b>${esc(info.mint_authority || 'revoked/none')}</b></div>`
+      + `<div><span>Freeze authority</span><b>${esc(info.freeze_authority || 'revoked/none')}</b></div>`
+      + `<div><span>Honeypot</span><b>${esc(info.is_honeypot == null ? 'n/a' : info.is_honeypot)}</b></div>`
+      + '</div>'
+      + `<h3>Token-level flags (score ${infoScore.score}/100)</h3>`
+      + flagsHTML(infoScore.flags)
+      + '</div>';
+
+    html += '<div class="card"><h3>Pools (by liquidity)</h3>';
+    if (!pools.length) html += '<p class="src">No pools returned by API.</p>';
+    for (const pr of pools.slice(0, 5)) {
+      const a = pr.a, age = poolAgeHours(a);
+      html += `<p><b>${esc(a.name || 'pool')}</b> — score ${pr.score}/100<br>`
+        + `<span class="mono">${esc(a.address || '')}</span><br>`
+        + `<span class="src">Age ${age === null ? 'n/a' : age.toFixed(1) + 'h'} · `
+        + `Liquidity ${money(a.reserve_in_usd)} · 24h volume ${money((a.volume_usd || {}).h24)} · `
+        + `24h change ${esc((a.price_change_percentage || {}).h24 ?? 'n/a')}%</span></p>`
+        + flagsHTML(pr.flags);
+    }
+    html += '</div>';
+
+    html += '<div class="card"><h3>Data sources</h3><p class="src">'
+      + 'GeckoTerminal public API (keyless fallback of the CoinGecko onchain API), '
+      + 'fetched directly by your browser:<br>'
+      + Object.values(paths).map(p => `<code>GET ${esc(API + p)}</code>`).join('<br>')
+      + '<br>Rule-based screening, not financial advice. Verify on-chain before any trade.</p></div>';
+
+    out.innerHTML = html;
+  } catch (e) {
+    out.innerHTML = '<div class="card warn">⚠️ ' + esc(e.message || String(e)) + '</div>';
+  } finally {
+    runBtn.disabled = false;
+  }
+}
+
+runBtn.addEventListener('click', check);
+document.getElementById('example').addEventListener('click', () => {
+  document.getElementById('addr').value = 'So11111111111111111111111111111111111111112';
+  check();
+});
+document.getElementById('addr').addEventListener('keydown', e => {
+  if (e.key === 'Enter') check();
+});
+</script>
+</body>
+</html>
