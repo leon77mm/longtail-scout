@@ -40,9 +40,10 @@ core of every answer; Solana is the only network.
 AI Agents with CoinGecko Data
 
 ## Links to fill before submitting
-- Live demo / repo link: https://github.com/leon77mm/longtail-scout
+- Live demo: https://leon77mm.github.io/longtail-scout/web/static-demo.html (verified live 2026-12-14; Pages root renders README, use this path)
+- Repo link: https://github.com/leon77mm/longtail-scout
 - Superteam profile: https://superteam.fun/earn/t/leon77mm
-- Demo video (≤3 min): <YouTube/Loom/X link>
+- Demo video (≤3 min): https://youtu.be/GwA3mjcWXjI (unlisted, voiced 79s)
 - X post (build in public, tag @coingecko_api @superteam): <link>
 
 ## Submission checklist
@@ -51,6 +52,7 @@ AI Agents with CoinGecko Data
 - [x] GitHub repo public and pushed (main, commit ab37877, verified 2026-12-13); README render / no-keys-in-history recheck before submitting
 - [ ] Verify X username "Leon" on the Superteam profile is the user's own account; fix it if not (ownership unverified)
 - [ ] Correct the Superteam profile URL given on the CoinGecko API claim form (it used handle "leon"; actual handle is leon77mm) if the submission form asks for it
-- [x] Demo video rendered locally 2026-12-13: `demo-video.mp4` (92s, captioned EN, silent track, real keyless-fallback data labeled on screen; rebuild via `docs/make_demo_video.py`) — still needs upload (YouTube/Loom/X) and the link pasted above; add voiceover first if desired
+- [x] Demo video rendered locally 2026-12-13: `demo-video.mp4` (92s, captioned EN, silent track, real keyless-fallback data labeled on screen; rebuild via `docs/make_demo_video.py`) — still needs upload (YouTube/Loom/X) and the link pasted above
+- [x] Voiced version rendered 2026-12-14: `demo-video-voiced.mp4` (79s, 1280×720, EN voiceover aligned per slide + captions, audio verified non-silent) — user picked voiced version, uploaded unlisted to YouTube https://youtu.be/GwA3mjcWXjI (verified live 2026-12-14)
 - [ ] X post draft ready to copy: "Built LongTail Scout for the @superteam Long Tail hackathon 🛡️ Paste a Solana mint → auditable risk memo: liquidity, pool age, holder concentration, mint/freeze authority, honeypot — every figure sourced from @coingecko_api onchain data, missing data marked unknown, never guessed. It also scouts new pools and ranks them by risk. Zero dependencies, runs in one command: github.com/leon77mm/longtail-scout" — user posts from own X account (confirm handle first, see X-username item above)
 - [ ] Form filled with description above + links, user confirms fields, submitted before deadline (target: evening of 2026-12-15 CST, not at the wire)

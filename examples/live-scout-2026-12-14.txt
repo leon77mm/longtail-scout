@@ -1,0 +1,18 @@
+# Solana New-Pool Scout Brief
+
+Generated: 2026-12-14 07:06 UTC | Source: CoinGecko Pro API (Analyst plan) | Filter: liquidity >= $10,000
+
+## 1. Geminid / SOL - score 67/100 (MEDIUM RISK - size small, set exit rules first)
+- Pool: `DGHzoHD8Jh9qDLjHcrsQCa1AurBnBG9zuCDrU5MeZiCp` | Age: 0.0h | Liquidity: $70,397 | 24h volume: $2,009 | 24h change: 16.842%
+  - [CRITICAL] Pool is 0.0h old (< 2h): no track record (-25 pts)
+  - [MEDIUM] 24h volume only 0.03x liquidity: near-dead pool (-8 pts)
+
+## 2. CALYPSO / SOL - score 57/100 (MEDIUM RISK - size small, set exit rules first)
+- Pool: `E4HSVTDDSENyGxX3psrKHqURLxK7Fq5TjruLape5YLcw` | Age: 0.0h | Liquidity: $23,469 | 24h volume: $765 | 24h change: 3.475%
+  - [MEDIUM] Modest liquidity $23,469 (< $50k) (-10 pts)
+  - [CRITICAL] Pool is 0.0h old (< 2h): no track record (-25 pts)
+  - [MEDIUM] 24h volume only 0.03x liquidity: near-dead pool (-8 pts)
+
+Data source: GET /networks/solana/new_pools?include=base_token,dex&page=1
+> Rule-based screening, not financial advice.
+

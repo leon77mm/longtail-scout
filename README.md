@@ -95,6 +95,25 @@ tests/              Offline unit tests (mock flow + risk rules)
 python3 -m unittest discover tests -v
 ```
 
+## Live evidence (verified 2026-12-14)
+
+Tested live against the CoinGecko **Analyst plan** (hackathon access) on
+2026-12-14 — not mock data:
+
+- `check` on Wrapped SOL
+  (`So11111111111111111111111111111111111111112`) → **84/100, LOWER RISK**,
+  with real holders, GT Score, mint/freeze authority and per-pool flags.
+  Full output: [`examples/live-analyst-check.txt`](examples/live-analyst-check.txt)
+- `scout --min-liquidity 10000` → live new-pool brief ranked safest-first.
+  Full output: [`examples/live-scout-2026-12-14.txt`](examples/live-scout-2026-12-14.txt)
+- Earlier keyless GeckoTerminal fallback runs:
+  [`examples/live-keyless-check.txt`](examples/live-keyless-check.txt),
+  [`examples/live-keyless-scout.txt`](examples/live-keyless-scout.txt)
+
+**Live demo:** https://leon77mm.github.io/longtail-scout/web/static-demo.html
+(browser-direct, no install)
+**Demo video (79s):** https://youtu.be/GwA3mjcWXjI
+
 ## Roadmap
 
 - Watchlist mode: re-check saved mints on a schedule, diff the memo, alert
